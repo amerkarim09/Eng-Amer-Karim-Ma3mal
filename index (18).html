@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eng Amer Karim · AK125 — معمل | معايرة حمض وقاعدة</title>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Eng Amer Karim","identifier":"AK125","url":"https://eng-amer-karim.vercel.app/","sameAs":["https://github.com/amerkarim114-hab","https://www.youtube.com/@Elfolazy","https://www.instagram.com/amer_karim181","https://cv-amer.vercel.app/"]}
+</script>
+<style>
+  :root{--bg:#0b1113;--panel:#111a1d;--line:#23343a;--cyan:#5fe0c8;--ink:#eaf3f2;--dim:#93aab0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#0b1113;color:var(--ink);font-family:"Segoe UI",Tahoma,sans-serif}
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:#0e1619f2;position:sticky;top:0;z-index:9;flex-wrap:wrap}
+  header h1{margin:0;font-size:18px}
+  header .sub{font-size:12px;color:var(--dim)}
+  nav a{color:var(--cyan);text-decoration:none;margin-inline-start:14px;font-size:14px;border-bottom:1px solid transparent;padding-bottom:2px}
+  nav a:hover,nav a:focus{border-color:var(--cyan)}
+  main{max-width:1100px;margin:0 auto;padding:14px}
+  section{margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+  section h2{margin:0 0 12px;font-size:16px;color:var(--cyan)}
+  #stage{padding:0;overflow:hidden;background:#080d0f}
+  canvas{display:block;width:100%;height:auto;touch-action:none}
+  #scene{cursor:ns-resize}
+  .hud{display:flex;gap:10px;flex-wrap:wrap;padding:10px 12px;border-top:1px solid var(--line);background:#0e1619}
+  .chip{font-size:13px;padding:6px 10px;border:1px solid #2a3d44;border-radius:999px;background:#132024}
+  .chip b{color:var(--cyan)}
+  .btns{display:flex;gap:10px;padding:12px;border-top:1px solid var(--line);background:#0e1619;flex-wrap:wrap}
+  button{font:inherit;padding:9px 16px;border-radius:10px;border:1px solid var(--cyan);background:transparent;color:var(--cyan);cursor:pointer}
+  button:hover{background:#16262a}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:start;font-variant-numeric:tabular-nums}
+  th{color:var(--dim);font-weight:600}
+  #logList{list-style:none;margin:0;padding:0;font-size:14px}
+  #logList li{padding:8px 0;border-bottom:1px dashed var(--line);color:#d8e7e4}
+  .hint{font-size:13px;color:var(--dim);margin:8px 0 0;line-height:1.7}
+  #graph{border:1px solid var(--line);border-radius:10px;background:#0a1114}
+  footer{text-align:center;color:#5d7076;font-size:12px;padding:18px}
+  @media(max-width:640px){header h1{font-size:16px}nav a{margin-inline-start:8px;font-size:13px}section{padding:12px}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Eng Amer Karim · AK125</h1>
+    <div class="sub">معمل — معايرة حمض وقاعدة</div>
+  </div>
+  <nav>
+    <a href="#stage">المعمل</a>
+    <a href="#graph-sec">المنحنى</a>
+    <a href="#table-sec">القراءات</a>
+    <a href="#log-sec">السجل</a>
+    <a href="#about-sec">عن الموقع</a>
+  </nav>
+</header>
+<main>
+  <section id="stage">
+    <canvas id="scene" width="1040" height="600"></canvas>
+    <div class="hud">
+      <span class="chip">الحجم المضاف: <b id="hudV">0.0</b> مل</span>
+      <span class="chip">pH: <b id="hudPh">1.00</b></span>
+      <span class="chip">الحالة: <b id="hudState">حمضي</b></span>
+      <span class="chip">نقطة التعادل: <b id="hudEq">25.0</b> مل</span>
+    </div>
+    <div class="btns">
+      <button id="btnDrop">نقّط قطرة</button>
+      <button id="btnFlow">افتح السحّاحة</button>
+      <button id="btnReset">ابدأ من جديد</button>
+    </div>
+  </section>
+
+  <section id="graph-sec">
+    <h2>منحنى المعايرة</h2>
+    <canvas id="graph" width="1040" height="260"></canvas>
+    <p class="hint">كل نقطة على المنحنى محسوبة من الكيمياء نفسها: مولات الحمض ناقص مولات القاعدة المضافة على الحجم الكلي، وبعدين pH = -log[H⁺]. عند نقطة التعادل بيحصل الوثبة اللي بتشوفها.</p>
+  </section>
+
+  <section id="table-sec">
+    <h2>القراءات</h2>
+    <table id="readTable">
+      <thead><tr><th>الحجم المضاف (مل)</th><th>pH</th><th>[H⁺] (مول/لتر)</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="hint">الحمض: HCl بتركيز 0.10 مول/لتر، حجمه 25.0 مل. القاعدة: NaOH بتركيز 0.10 مول/لتر. نقطة التعادل النظرية = 25.0 مل.</p>
+  </section>
+
+  <section id="log-sec">
+    <h2>السجل</h2>
+    <ul id="logList"><li>الدورق فيه 25.0 مل حمض — ابدأ التنقيط.</li></ul>
+  </section>
+
+  <section id="about-sec">
+    <h2>عن الموقع</h2>
+    <p>بنش مختبر حقيقي: سحّاحة مدرّجة بقفّاز، دورق مخروطي فيه الحمض، جهاز pH، وحامل أنابيب. اسحب القفّاز لتحت أو استخدم زرار التنقيط، وشوف الـ pH بيتغيّر بالحساب مش بالتخمين، والدليل بيتلوّن عند نقطة التعادل.</p>
+    <p class="hint">عمل: Eng Amer Karim · AK125</p>
+  </section>
+</main>
+<footer>Eng Amer Karim · AK125 — معمل</footer>
+<script>
+(function(){
+  "use strict";
+  var cv=document.getElementById("scene"), ctx=cv.getContext("2d");
+  var gcv=document.getElementById("graph"), gctx=gcv.getContext("2d");
+  var W=cv.width, H=cv.height, GW=gcv.width, GH=gcv.height;
+  var Ca=0.10, Va=25.0, Cb=0.10, VEQ=Ca*Va/Cb;
+  var S={vb:0, ph:1, drops:0, flowing:false, logRows:0, eqLogged:false, rows:0, lamp:true};
+  var curve=[], drops=[], t0=performance.now(), ac=null;
+  function audio(){ if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ ac=null; } } return ac; }
+  function drip(){
+    var a=audio(); if(!a) return;
+    var o=a.createOscillator(), g=a.createGain();
+    o.type="sine"; o.frequency.value=900+Math.random()*500;
+    g.gain.value=0.03; o.connect(g); g.connect(a.destination); o.start();
+    o.frequency.exponentialRampToValueAtTime(400,a.currentTime+0.12);
+    g.gain.exponentialRampToValueAtTime(0.0001,a.currentTime+0.14);
+    o.stop(a.currentTime+0.15);
+  }
+  function phAt(vb){
+    var nH=Ca*Va/1000, nOH=Cb*vb/1000;
+    var vTot=(Va+vb)/1000;
+    var net=nH-nOH;
+    if(Math.abs(net)<1e-12) return 7;
+    if(net>0){ var h=net/vTot; return -Math.log10(h); }
+    var oh=-net/vTot; var pOH=-Math.log10(oh); return 14-pOH;
+  }
+  var flask={x:W*0.46, y:H*0.66, w:120, h:150};
+  var burette={x:W*0.46, top:H*0.12, bottom:H*0.44, w:26};
+  function drawRoom(){
+    var g=ctx.createLinearGradient(0,0,0,H*0.68);
+    g.addColorStop(0,"#16242a"); g.addColorStop(1,"#0f1a1f");
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H*0.68);
+    // tiles
+    ctx.strokeStyle="rgba(120,160,170,.12)"; ctx.lineWidth=1;
+    for(var x=0;x<W;x+=64){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H*0.68); ctx.stroke(); }
+    for(var y=0;y<H*0.68;y+=64){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+    // bench
+    var b=ctx.createLinearGradient(0,H*0.68,0,H);
+    b.addColorStop(0,"#2b3a40"); b.addColorStop(1,"#141d21");
+    ctx.fillStyle=b; ctx.fillRect(0,H*0.68,W,H*0.32);
+    ctx.fillStyle="#3c4f57"; ctx.fillRect(0,H*0.68,W,8);
+    // lamp
+    ctx.fillStyle="rgba(180,230,240,.06)"; ctx.beginPath(); ctx.moveTo(W*0.46,0); ctx.lineTo(W*0.46-180,H*0.7); ctx.lineTo(W*0.46+180,H*0.7); ctx.closePath(); ctx.fill();
+  }
+  function drawStand(){
+    ctx.fillStyle="#7d8d95";
+    ctx.fillRect(W*0.30,H*0.68-10,150,12);
+    ctx.fillRect(W*0.30,H*0.16,10,H*0.68-H*0.16-6);
+    ctx.fillRect(W*0.30,H*0.16,W*0.16,10);
+    ctx.fillStyle="#5d6b72"; ctx.fillRect(W*0.30+2,H*0.30,90,12);
+  }
+  function drawBurette(){
+    var x=burette.x, top=burette.top, bot=burette.bottom;
+    ctx.fillStyle="rgba(200,235,240,.18)";
+    ctx.fillRect(x-burette.w/2,top,burette.w,bot-top);
+    ctx.strokeStyle="rgba(220,245,250,.55)"; ctx.lineWidth=2;
+    ctx.strokeRect(x-burette.w/2,top,burette.w,bot-top);
+    // liquid level drops as vb grows
+    var frac=Math.max(0,1-S.vb/50);
+    var lvlTop=top+10+(1-frac)*(bot-top-40);
+    ctx.fillStyle="rgba(120,200,220,.55)";
+    ctx.fillRect(x-burette.w/2+3,lvlTop,burette.w-6,bot-lvlTop-8);
+    // graduations
+    ctx.strokeStyle="rgba(230,250,255,.6)"; ctx.lineWidth=1;
+    for(var i=0;i<=20;i++){
+      var gy=top+10+i*((bot-top-30)/20);
+      ctx.beginPath(); ctx.moveTo(x+burette.w/2,gy); ctx.lineTo(x+burette.w/2-(i%5===0?14:7),gy); ctx.stroke();
+    }
+    // stopcock
+    ctx.fillStyle="#c8d6dc"; ctx.fillRect(x-16,bot-6,32,10);
+    ctx.beginPath(); ctx.arc(x,bot-1,9,0,7); ctx.fillStyle=S.flowing?"#5fe0c8":"#8fa4ac"; ctx.fill();
+    ctx.fillStyle="#2b3a40"; ctx.fillRect(x-2,bot-6,4,10);
+    // jet
+    ctx.strokeStyle="rgba(200,240,250,.5)"; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(x,bot+4); ctx.lineTo(x,bot+26); ctx.stroke();
+  }
+  function drawFlask(){
+    var cx=flask.x, cy=flask.y, w=flask.w, h=flask.h;
+    ctx.save();
+    ctx.fillStyle="rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(cx,cy+h*0.60,w*0.78,11,0,0,7); ctx.fill();
+    // body
+    ctx.beginPath();
+    ctx.moveTo(cx-w*0.22,cy-h*0.55);
+    ctx.lineTo(cx+w*0.22,cy-h*0.55);
+    ctx.lineTo(cx+w*0.75,cy+h*0.42);
+    ctx.quadraticCurveTo(cx,cy+h*0.62,cx-w*0.75,cy+h*0.42);
+    ctx.closePath();
+    ctx.fillStyle="rgba(215,240,245,.16)"; ctx.fill();
+    ctx.strokeStyle="rgba(225,250,255,.6)"; ctx.lineWidth=2.5; ctx.stroke();
+    // liquid
+    ctx.save(); ctx.clip();
+    var ph=S.ph;
+    var col = ph>8.2 ? "rgba(232,120,170,"+(0.45+Math.min(0.4,(ph-8.2)*0.12))+")" : "rgba(140,205,225,.35)";
+    var fillH=(cy+h*0.42)-(cy-h*0.1);
+    ctx.fillStyle=col;
+    ctx.fillRect(cx-w,cy-h*0.1,w*2,fillH+30);
+    // surface
+    ctx.fillStyle="rgba(255,255,255,.18)";
+    ctx.beginPath(); ctx.ellipse(cx,cy-h*0.1,w*0.55,8,0,0,7); ctx.fill();
+    ctx.restore();
+    // neck
+    ctx.strokeStyle="rgba(225,250,255,.6)"; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.moveTo(cx-w*0.22,cy-h*0.55); ctx.lineTo(cx-w*0.22,cy-h*0.78); ctx.moveTo(cx+w*0.22,cy-h*0.55); ctx.lineTo(cx+w*0.22,cy-h*0.78); ctx.stroke();
+    ctx.restore();
+  }
+  function drawDrops(){
+    for(var i=drops.length-1;i>=0;i--){
+      var d=drops[i]; d.y+=d.v;
+      ctx.fillStyle="rgba(150,215,235,.85)";
+      ctx.beginPath(); ctx.ellipse(d.x,d.y,3.5,6,0,0,7); ctx.fill();
+      if(d.y>burette.bottom+70){ drops.splice(i,1); }
+    }
+  }
+  function drawMeter(){
+    var x=W*0.78, y=H*0.30, w=190, h=110;
+    ctx.fillStyle="#1b262b"; ctx.fillRect(x,y,w,h);
+    ctx.strokeStyle="#3d545c"; ctx.lineWidth=3; ctx.strokeRect(x,y,w,h);
+    ctx.fillStyle="#0b1a1a"; ctx.fillRect(x+14,y+16,w-28,54);
+    ctx.direction="ltr"; ctx.textAlign="left";
+    ctx.fillStyle="#5fe0c8"; ctx.font="34px monospace";
+    ctx.fillText("pH "+S.ph.toFixed(2), x+22, y+56);
+    ctx.fillStyle="rgba(160,200,205,.6)"; ctx.font="13px monospace";
+    ctx.fillText("V = "+S.vb.toFixed(1)+" mL", x+22, y+92);
+    ctx.fillStyle="#5d6b72"; ctx.fillRect(x+w/2-6,y+h,12,H*0.68-y-h);
+  }
+  function drawRack(){
+    var x=W*0.09, y=H*0.52;
+    ctx.fillStyle="#4a5c63"; ctx.fillRect(x,y,120,14); ctx.fillRect(x,y+50,120,14);
+    for(var i=0;i<4;i++){
+      var tx=x+16+i*26;
+      ctx.fillStyle="rgba(200,235,240,.28)"; ctx.fillRect(tx,y-26,16,80);
+      ctx.strokeStyle="rgba(220,245,250,.5)"; ctx.lineWidth=1.5; ctx.strokeRect(tx,y-26,16,80);
+      ctx.fillStyle=["rgba(150,205,225,.5)","rgba(220,180,120,.5)","rgba(170,220,190,.5)","rgba(200,160,210,.5)"][i];
+      ctx.fillRect(tx+2,y+16,12,36);
+    }
+  }
+  function drawScene(){
+    try{
+      ctx.clearRect(0,0,W,H);
+      drawRoom(); drawRack(); drawStand(); drawBurette(); drawFlask(); drawDrops(); drawMeter();
+    }catch(e){ if(window.console) console.error(e); }
+  }
+  function drawGraph(){
+    try{
+      gctx.clearRect(0,0,GW,GH);
+      gctx.fillStyle="#0a1114"; gctx.fillRect(0,0,GW,GH);
+      var pad=36, vmax=50;
+      gctx.strokeStyle="#1d2b31"; gctx.lineWidth=1;
+      for(var i=0;i<=5;i++){ var yy=pad+i*((GH-2*pad)/5); gctx.beginPath(); gctx.moveTo(pad,yy); gctx.lineTo(GW-pad,yy); gctx.stroke(); }
+      for(var j=0;j<=5;j++){ var xx=pad+j*((GW-2*pad)/5); gctx.beginPath(); gctx.moveTo(xx,pad); gctx.lineTo(xx,GH-pad); gctx.stroke(); }
+      gctx.direction="ltr"; gctx.textAlign="left"; gctx.fillStyle="rgba(160,200,205,.75)"; gctx.font="12px monospace";
+      for(var k=0;k<=5;k++){ gctx.fillText(String(14-k*2.8), 6, pad+k*((GH-2*pad)/5)+4); }
+      for(var m=0;m<=5;m++){ gctx.fillText(String(m*10), pad+m*((GW-2*pad)/5)-8, GH-12); }
+      gctx.strokeStyle="#5fe0c8"; gctx.lineWidth=2.5; gctx.beginPath();
+      var first=true;
+      for(var p=0;p<curve.length;p++){
+        var px=pad+(curve[p].v/vmax)*(GW-2*pad);
+        var py=pad+((14-curve[p].ph)/14)*(GH-2*pad);
+        if(first){ gctx.moveTo(px,py); first=false; } else gctx.lineTo(px,py);
+      }
+      gctx.stroke();
+      // equivalence marker
+      var ex=pad+(VEQ/vmax)*(GW-2*pad);
+      gctx.strokeStyle="rgba(240,200,104,.6)"; gctx.setLineDash([6,6]);
+      gctx.beginPath(); gctx.moveTo(ex,pad); gctx.lineTo(ex,GH-pad); gctx.stroke(); gctx.setLineDash([]);
+      gctx.fillStyle="rgba(240,200,104,.9)"; gctx.fillText("Veq 25", ex+6, pad+14);
+    }catch(e){ if(window.console) console.error(e); }
+  }
+  function hud(){
+    document.getElementById("hudV").textContent=S.vb.toFixed(1);
+    document.getElementById("hudPh").textContent=S.ph.toFixed(2);
+    document.getElementById("hudEq").textContent=VEQ.toFixed(1);
+    var st = S.ph<6.9?"حمضي":(S.ph>7.1?"قاعدي":"متعادل");
+    document.getElementById("hudState").textContent=st;
+  }
+  function logRow(txt){
+    var ul=document.getElementById("logList");
+    if(S.logRows===0) ul.innerHTML="";
+    var li=document.createElement("li"); li.textContent=txt;
+    ul.insertBefore(li,ul.firstChild); S.logRows++;
+  }
+  function addRow(){
+    var tb=document.querySelector("#readTable tbody");
+    var nH=Ca*Va/1000, nOH=Cb*S.vb/1000, vTot=(Va+S.vb)/1000;
+    var net=nH-nOH;
+    var h= net>0 ? net/vTot : 1e-14/(Math.abs(net)/vTot);
+    var tr=document.createElement("tr");
+    tr.innerHTML="<td>"+S.vb.toFixed(1)+"</td><td>"+S.ph.toFixed(2)+"</td><td>"+h.toExponential(2)+"</td>";
+    tb.insertBefore(tr, tb.firstChild);
+    while(tb.children.length>8) tb.removeChild(tb.lastChild);
+    S.rows++;
+  }
+  function addVolume(dv){
+    S.vb=Math.min(60,S.vb+dv);
+    S.ph=phAt(S.vb);
+    curve.push({v:S.vb,ph:S.ph});
+    drops.push({x:burette.x+2,y:burette.bottom+20,v:6});
+    drip();
+    if(S.rows===0 || Math.round(S.vb*10)%10===0) addRow();
+    if(!S.eqLogged && S.vb>=VEQ-0.001){
+      S.eqLogged=true;
+      logRow("عدّيت نقطة التعادل عند "+S.vb.toFixed(1)+" مل — pH "+S.ph.toFixed(2)+" (المتوقع 25.0 مل)");
+    }
+    hud(); drawGraph();
+  }
+  document.getElementById("btnDrop").addEventListener("click",function(){ addVolume(0.1); });
+  document.getElementById("btnFlow").addEventListener("click",function(){
+    S.flowing=!S.flowing;
+    document.getElementById("btnFlow").textContent=S.flowing?"اقفل السحّاحة":"افتح السحّاحة";
+    logRow(S.flowing?"فتحت السحّاحة":"قفلت السحّاحة");
+  });
+  document.getElementById("btnReset").addEventListener("click",function(){
+    S.vb=0; S.ph=1; S.flowing=false; S.eqLogged=false; curve.length=0; drops.length=0;
+    document.querySelector("#readTable tbody").innerHTML="";
+    document.getElementById("btnFlow").textContent="افتح السحّاحة";
+    addRow(); hud(); drawGraph(); logRow("رجعت للنقطة صفر: 25.0 مل حمض، pH 1.00");
+  });
+  var dragStart=null;
+  function pointer(e){
+    var r=cv.getBoundingClientRect();
+    var cx=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+    var cy=(e.touches?e.touches[0].clientY:e.clientY)-r.top;
+    return {x:cx*(W/r.width), y:cy*(H/r.height)};
+  }
+  function down(e){ dragStart=pointer(e); if(e.cancelable) e.preventDefault(); }
+  function move(e){
+    if(!dragStart) return;
+    var p=pointer(e);
+    if(p.y-dragStart.y>28){ dragStart=pointer(e); addVolume(0.2); }
+    if(e.cancelable) e.preventDefault();
+  }
+  function up(){ dragStart=null; }
+  cv.addEventListener("mousedown",down); window.addEventListener("mousemove",move); window.addEventListener("mouseup",up);
+  cv.addEventListener("touchstart",down,{passive:false}); cv.addEventListener("touchmove",move,{passive:false}); window.addEventListener("touchend",up);
+  window.addEventListener("error",function(e){ if(window.console) console.error("err",e.message); });
+  window.__ma3mal={state:function(){
+    return {vb:S.vb, ph:S.ph, drops:S.drops, flowing:S.flowing, eqLogged:S.eqLogged,
+            veq:VEQ, points:curve.length, rows:document.querySelectorAll("#readTable tbody tr").length, logRows:S.logRows};
+  }};
+  function loop(){
+    var now=performance.now();
+    if(S.flowing && now-t0>160){ t0=now; addVolume(0.1); }
+    drawScene(); requestAnimationFrame(loop);
+  }
+  S.ph=phAt(0); addRow(); hud(); drawGraph(); loop();
+})();
+</script>
+</body>
+</html>
